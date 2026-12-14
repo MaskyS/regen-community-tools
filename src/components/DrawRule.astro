@@ -1,0 +1,40 @@
+---
+// A horizontal rule that draws itself from the left when scrolled into view.
+// Double by default; `thin` makes it a 1px solid line.
+interface Props { thin?: boolean }
+const { thin = false } = Astro.props;
+---
+<div class:list={['drawrule', { thin }]}></div>
+
+<style>
+  .drawrule { height: 0; border-top: 3px double var(--rule); transform-origin: left; }
+  .drawrule.thin { border-top-width: 1px; border-top-style: solid; }
+  .drawrule.waiting { transform: scaleX(0); }
+  .drawrule.armed { transition: transform 450ms ease-out; }
+  .drawrule.drawn { transform: scaleX(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .drawrule { transform: scaleX(1) !important; transition: none !important; }
+  }
+</style>
+
+<script>
+  const rules = document.querySelectorAll<HTMLElement>('.drawrule');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('armed');
+        requestAnimationFrame(() => entry.target.classList.add('drawn'));
+        io.unobserve(entry.target);
+      }
+    }, { threshold: 0.4 });
+    rules.forEach((rule) => {
+      rule.classList.add('waiting');
+      io.observe(rule);
+    });
+  } else {
+    rules.forEach((rule) => rule.classList.add('drawn'));
+  }
+</script>

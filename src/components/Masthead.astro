@@ -1,0 +1,86 @@
+---
+// The top row: brand mark, today's edition date, and the night edition toggle.
+---
+<header id="masthead">
+  <a class="brand" href="/"><img class="mark" src="/assets/mark.png" alt="" width="34" height="34"><span>REGEN COMMUNITY TOOLS</span></a>
+  <span class="mid" id="edition">EDITION OF …</span>
+  <button class="ghost-btn" id="editionToggle" type="button" aria-pressed="false" title="Switch edition (press i)"><span data-edition-name>NIGHT</span><span class="word"> EDITION</span></button>
+</header>
+
+<style>
+  #masthead {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 18px 0 14px; border-bottom: 3px double var(--rule);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; display: block; }
+  .brand span { font-family: var(--sans); font-weight: 800; font-size: 15px; letter-spacing: .12em; }
+  .mid {
+    flex: 1; text-align: center; font-family: var(--mono); font-size: 12px;
+    letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); min-width: 180px;
+  }
+  @media (min-width: 960px) {
+    #masthead { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .brand { justify-self: start; }
+    button { justify-self: end; }
+  }
+  @media (max-width: 760px) {
+    #masthead { gap: 10px; }
+    .mid { display: none; }
+    .brand span { font-size: 12.5px; letter-spacing: .09em; }
+    .brand img { width: 28px; height: 28px; }
+    button { margin-left: auto; font-size: 10px; padding: 4px 8px; white-space: nowrap; }
+    /* "NIGHT" / "DAY" alone, so the masthead stays one line in both editions.
+       "edition" stays in the button's name for screen readers. */
+    .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 360px) {
+    .brand { gap: 6px; }
+    .brand span { font-size: 11px; letter-spacing: .055em; }
+  }
+</style>
+
+<script>
+  const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+  const STORAGE_KEY = 'bokverk-edition';
+
+  // Dated edition: "EDITION OF 14 DECEMBER 2026".
+  const today = new Date();
+  document.getElementById('edition')!.textContent =
+    `EDITION OF ${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+
+  // Night edition. The <head> already chose the edition before first paint (a
+  // saved choice, otherwise the device's dark setting); this keeps the button
+  // and the browser's own toolbar colour in step, and handles switching.
+  const root = document.documentElement;
+  const toggle = document.getElementById('editionToggle')!;
+  const toggleName = toggle.querySelector<HTMLElement>('[data-edition-name]')!;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+
+  function savedEdition() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+  }
+
+  /** Switch editions. `remember` saves the choice, so it beats the device setting next time. */
+  function setEdition(night: boolean, remember = true) {
+    root.classList.toggle('night', night);
+    toggleName.textContent = night ? 'DAY' : 'NIGHT';
+    toggle.setAttribute('aria-pressed', String(night));
+    themeColor?.setAttribute('content', night ? '#111111' : '#FFFFFF');
+    if (remember) try { localStorage.setItem(STORAGE_KEY, night ? 'night' : 'day'); } catch {}
+  }
+
+  setEdition(root.classList.contains('night'), false);
+  toggle.addEventListener('click', () => setEdition(!root.classList.contains('night')));
+  // Until the visitor picks an edition, follow the device as it changes (e.g. at sunset).
+  deviceDark.addEventListener('change', (e) => { if (!savedEdition()) setEdition(e.matches, false); });
+
+  // "i" inverts the edition, unless the visitor is typing.
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? '');
+    if (e.key === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) {
+      setEdition(!root.classList.contains('night'));
+    }
+  });
+</script>

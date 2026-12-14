@@ -1,0 +1,78 @@
+---
+import type { Question } from '../data/questions';
+type Props = Question;
+const { id, question, answer, rows, copyLabel, link } = Astro.props;
+---
+<details id={id}>
+  <summary>{question}</summary>
+  <div class="answer">
+    {answer && <p>{answer}</p>}
+    {rows && <dl>
+      {rows.map(([label, text, href]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{href ? <a href={href}>{text}</a> : text}</dd>
+        </div>
+      ))}
+    </dl>}
+    {(copyLabel || link) && <div class="actions">
+      {copyLabel && rows &&
+        <button type="button" hidden data-copy={rows.map(([, text]) => text).join('\n')}>{copyLabel}</button>}
+      {link && <a href={link.href}>{link.label}</a>}
+      {copyLabel && <span role="status"></span>}
+    </div>}
+  </div>
+</details>
+
+<style>
+  details { scroll-margin-block: 1rem; }
+  details ~ details { border-top: 1px solid var(--rule-soft); }
+  summary {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    cursor: pointer; padding: 11px 0; color: var(--ink); font-weight: 500;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+' / ''; color: var(--accent); font: 20px/1 var(--mono); }
+  details[open] summary::after { content: '−' / ''; }
+  summary:hover, details[open] summary { color: var(--accent); }
+  .answer { padding: 0 0 18px; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+  [role=status]:empty { display: none; }
+  button {
+    font: 500 14px var(--sans); background: var(--ink); color: var(--paper);
+    border: 0; cursor: pointer; padding: 10px 14px;
+  }
+  button:hover { background: var(--accent); }
+  dl > div { border-top: 1px solid var(--rule-soft); padding: 10px 0; }
+  p + dl { margin-top: 12px; }
+  dt { font: 600 15px/1.6 var(--sans); color: var(--ink); }
+</style>
+
+<script>
+  // Reveal only the part below the fold. For tall answers, keep the question
+  // at the top. Never recenter an answer that already fits, or scroll on close.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLDetailsElement>('#questions details').forEach((item) => {
+    item.addEventListener('toggle', () => {
+      if (item.open) {
+        item.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      }
+    });
+  });
+
+  if (navigator.clipboard) {
+    document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((button) => {
+      const status = button.parentElement!.querySelector('[role=status]')!;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy!);
+          status.textContent = 'Questions copied.';
+        } catch {
+          status.textContent = 'Couldn’t copy. Select the questions above to copy them manually.';
+        }
+      });
+      button.closest('details')!.addEventListener('toggle', () => { status.textContent = ''; });
+    });
+  }
+</script>

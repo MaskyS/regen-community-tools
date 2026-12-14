@@ -1,3 +1,8 @@
+---
+// The Resourcing Ledger: a self-contained tool. Its styles and script are kept
+// exactly as written (is:global / is:inline) so it behaves as it always has.
+import '../../styles/fonts.css';
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,15 +15,9 @@
 <meta property="og:description" content="What community living does to your material life. Three columns: what gets absorbed, what stays yours, and what gets harder. Nothing you enter leaves your machine.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://regencommunity.tools/ledger/">
-<link rel="icon" type="image/png" href="../assets/mark.png">
+<link rel="icon" type="image/png" href="/assets/mark.png">
 
-<style>
-@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100%;font-display:swap;src:url(../assets/fonts/archivo-normal-400-900-latin.woff2) format('woff2')}
-@font-face{font-family:'Archivo Narrow';font-style:normal;font-weight:500 700;font-stretch:100%;font-display:swap;src:url(../assets/fonts/archivo-narrow-normal-500-700-latin.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/ibm-plex-mono-normal-400-latin.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/ibm-plex-mono-normal-500-latin.woff2) format('woff2')}
-@font-face{font-family:'Literata';font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fonts/literata-normal-400-700-latin.woff2) format('woff2')}
-@font-face{font-family:'Literata';font-style:italic;font-weight:400 700;font-display:swap;src:url(../assets/fonts/literata-italic-400-700-latin.woff2) format('woff2')}
+<style is:global>
 
 :root{
   --paper:#FFFFFF; --ink:#111111; --ink-soft:#555555; --ink-faint:#888888;
@@ -33,6 +32,12 @@ html.night{
   --paper:#111111; --ink:#FFFFFF; --ink-soft:#BBBBBB; --ink-faint:#888888;
   --rule:#FFFFFF; --rule-soft:#333333; --accent:#3FA9A0;
   --redink:#E8705F; --wash:#191919;
+}
+
+/* The home page links here, on the same site: the two pages cross-fade
+   (the browser's own cross-document view transition) instead of cutting. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--paper);color:var(--ink);overflow-x:clip}
@@ -182,7 +187,7 @@ footer .sp{flex:1}
 <div id="page">
 
   <div id="masthead">
-    <a class="brand" href="../"><img src="../assets/mark.png" alt=""><b>Regen Community Tools</b></a>
+    <a class="brand" href="../"><img src="/assets/mark.png" alt=""><b>Regen Community Tools</b></a>
     <span class="sp"></span>
     <button class="ghost" id="nightBtn" type="button">Night</button>
     <button class="ghost" id="resetBtn" type="button">Start over</button>
@@ -311,7 +316,7 @@ footer .sp{flex:1}
   </footer>
 </div>
 
-<script>
+<script is:inline>
 (function(){
   "use strict";
 

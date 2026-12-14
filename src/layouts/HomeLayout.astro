@@ -1,0 +1,63 @@
+---
+// The home page's shell: <head>, masthead, footer, and the page-wide extras
+// (dialogs, feedback, cursor, analytics). Pages put their content in the slot.
+import '../styles/fonts.css';
+import '../styles/home.css';
+
+import Masthead from '../components/Masthead.astro';
+import Colophon from '../components/Colophon.astro';
+import InkCursor from '../components/InkCursor.astro';
+import { structuredData } from '../data/structured-data';
+
+const description =
+  'Six free tools to find intentional communities, compare regions, plan a project with neighbours and work out which expenses you would share.';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regen Community Tools · free tools for forming community</title>
+<meta name="description" content={description}>
+<link rel="canonical" href="https://regencommunity.tools/">
+<meta property="og:title" content="Regen Community Tools · six free tools for forming community">
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://regencommunity.tools/">
+<meta property="og:image" content="https://regencommunity.tools/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://regencommunity.tools/og.jpg">
+<link rel="icon" type="image/png" href="/assets/mark.png">
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<meta name="theme-color" content="#FFFFFF">
+<!-- Before first paint: choose the edition (a saved choice, otherwise the
+     device's dark setting) so the page never flashes the wrong colour, tint the
+     browser's toolbar to match. -->
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('bokverk-edition'); } catch (e) {}
+    var night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (night) {
+      root.classList.add('night');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#111111');
+    }
+  })();
+</script>
+</head>
+<body>
+<div id="page">
+  <Masthead />
+  <main><slot /></main>
+  <Colophon />
+</div>
+
+<InkCursor />
+
+<!-- Vercel Web Analytics. Served by Vercel in production; 404s harmlessly in local dev. -->
+<script is:inline defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

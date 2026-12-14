@@ -1,0 +1,80 @@
+# Regen Community Tools
+
+> Six free tools for forming intentional communities. No account required.
+
+## The tools
+
+- [Community Commons](https://commons.regencommunity.tools/) Map shared spaces in your building and plan a project with your neighbours.
+- [Community Compass](https://compass.regencommunity.tools/) Answer questions about what you want. See which communities match and why.
+- [The Living Atlas](https://atlas.regencommunity.tools/) Browse communities in 137 countries and territories. Each listing includes its source and the date it was checked.
+- [Land Selection Framework](https://land-selection-framework.regencommunity.tools/) Filter 30 example regions in Europe and North America by eight criteria. Compare the results side by side.
+- [Who Holds This?](https://whoholds.regencommunity.tools/) Answer seven questions about ownership and decision-making. Print a list of issues to discuss with the group.
+- [The Resourcing Ledger](https://regencommunity.tools/ledger/) Sort expenses into what the community covers and what you pay. Print a list of questions about costs you’re unsure of.
+
+## The Living Atlas
+
+6,591 communities across 137 countries and territories from a 15,578-record index (2026-11-17). Each listing shows its source and when we checked it. Pins are approximate. Contact the community for directions before visiting.
+
+- [Open the Atlas](https://atlas.regencommunity.tools/)
+- [Corrections log](https://regencommunity.tools/changes/)
+- [Report an error](mailto:gustaf@islands-of-coherence.com?subject=Atlas%20correction)
+
+## Questions
+
+### Which tool should I start with?
+
+- **I know where I want to live** [Browse the area in the Living Atlas](https://atlas.regencommunity.tools/)
+- **I want ideas for places to visit** [Get suggestions from Community Compass](https://compass.regencommunity.tools/)
+- **I want to stay where I am** [Plan a project with neighbours in Community Commons](https://commons.regencommunity.tools/)
+
+### What happens to my data?
+
+No account is required. We don’t sell personal data or use advertising trackers.
+- **Community Commons** Your work stays in this browser. Anyone with a workbench link you share can read what you included.
+- **Who Holds This? and the Ledger** This browser saves your answers locally.
+- **Compass** The server scores your answers and discards them. Saved progress stays in this browser. Chat messages go to Anthropic. Signing up in Compass sends your email and region to its mailing list and to Gustaf via FormSubmit.
+- **Maps** Map providers see your IP address when you open a map in Compass or the Atlas. The Atlas also loaded Google Fonts when we checked in July 2026.
+- **Page views** This page, Compass and Land Selection use Vercel Analytics to count visits and approximate location without cookies.
+- **Email updates** This signup form sends your email address to the Compass mailing list.
+- **Feedback** FormSubmit emails Gustaf your responses, optional reply address, page URL and referring page.
+
+[Request a copy, correction or deletion](mailto:gustaf@islands-of-coherence.com?subject=Personal%20data%20request)
+
+### What does a Compass match mean?
+
+Compass compares your answers with community listings. Each suggestion shows which preferences matched. Ask the community whether it welcomes visitors before making plans.
+
+[Find communities to visit](https://compass.regencommunity.tools/)
+
+### What should I ask before joining?
+
+- **Land** Who can sell the land, and whose consent do they need?
+- **Money** If I left, how soon could I get my deposit back?
+- **Decisions** What happened the last time residents disagreed with a decision?
+
+[Check land, money and power](https://whoholds.regencommunity.tools/)
+
+### How many intentional communities exist?
+
+There’s no global census. The Atlas draws on 15,578 records from public sources. Groups without a web presence are easy to miss. National studies often count just one type of community. For example, Denmark counted 613 cohousing communities at the end of 2025.
+
+[Danish cohousing study, May 2026](https://www.en.build.aau.dk/historic-boom-in-co-housing-communities-n168979)
+
+## Heart of Ecovillages
+
+- [Join the Signal group](https://signal.group/#CjQKIFD0r7eNyH51692mXxYps-YDYJD88P1FTWP882ee5rLVEhA7Z4ibgkcpxXKm7kmeDvkQ)
+- [Read the magazine](https://heartofecovillages.org/)
+- [Ecovillage map](https://heartofecovillages.org/#map-section)
+
+## Email updates
+
+[Subscribe](https://regencommunity.tools/#stay) New tools and data corrections, at most once a month.
+
+## Contact
+
+Built by [Gustaf Palm](https://islands-of-coherence.com). Community outreach by [Chris Morello](https://substack.com/@morellomunch).
+
+- [gustaf@islands-of-coherence.com](mailto:gustaf@islands-of-coherence.com)
+- [Commission research or software](https://regencommunity.tools/work/)
+- [Read Animate Intelligence](https://animateintelligence.substack.com/)
+- [Donate](https://buy.stripe.com/cNiaERflH1Jg4PsgFe2ZO00)

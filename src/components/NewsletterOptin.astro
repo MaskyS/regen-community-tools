@@ -1,0 +1,61 @@
+---
+const signup = 'mailto:gustaf@islands-of-coherence.com?subject=Subscribe%20to%20Regen%20Community%20Tools%20updates';
+---
+<form id="roof-optin" hidden>
+  <input type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for updates" required>
+  <button type="submit">Subscribe</button>
+  <input class="hp" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <span role="status"></span>
+  <a href={signup} hidden>Subscribe by email</a>
+</form>
+<noscript><a href={signup}>Subscribe by email</a></noscript>
+
+<style>
+  form:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  input[type=email] {
+    flex: 1 1 155px; min-width: 0; font-size: 16px; padding: 11px;
+    border: 1px solid var(--ink-faint); background: transparent; color: var(--ink);
+  }
+  button {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 12px 15px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); cursor: pointer;
+  }
+  button:hover { background: var(--accent); border-color: var(--accent); }
+  .hp { position: absolute; left: -9999px; }
+  [role=status]:empty { display: none; }
+  [role=status] { flex-basis: 100%; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#roof-optin')!;
+  const note = form.querySelector<HTMLElement>('[role=status]')!;
+  const fallback = form.querySelector('a')!;
+  const button = form.querySelector('button')!;
+  form.hidden = false;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fields = new FormData(form);
+    if (fields.get('_hp')) return;
+    button.disabled = true;
+    fallback.hidden = true;
+    note.textContent = 'Subscribing…';
+    try {
+      const res = await fetch('https://compass.regencommunity.tools/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fields.get('email'), source: 'roof' }),
+      });
+      if (res.ok) {
+        form.querySelectorAll('input, button').forEach((field) => field.remove());
+        note.textContent = 'You’re subscribed.';
+        return;
+      }
+      note.textContent = res.status === 503 ? 'Online signup is closed.' : 'Couldn’t subscribe. Try again or use email.';
+    } catch {
+      note.textContent = 'Couldn’t subscribe. Try again or use email.';
+    }
+    fallback.hidden = false;
+    button.disabled = false;
+  });
+</script>

@@ -1,10 +1,15 @@
+---
+// What changed in the data: the public record of corrections to the Atlas.
+import '../../styles/fonts.css';
+import { atlas } from '../../data/atlas';
+---
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What changed in the data — Regen Community Tools</title>
-<meta name="description" content="A running record of corrections to the Living Atlas dataset: what changed, when, and why. 6,701 communities currently mapped.">
+<meta name="description" content="Corrections to the Living Atlas map, including merged listings, missing countries and overlapping pins.">
 <link rel="canonical" href="https://regencommunity.tools/changes/">
-<link rel="stylesheet" href="../assets/fonts.css">
-<style>
+
+<style is:global>
 :root{--paper:#fff;--ink:#111;--ink-soft:#555;--ink-faint:#888;--line:#E4E1DA;--mono:"IBM Plex Mono",ui-monospace,monospace;--serif:"EB Garamond",Georgia,serif}
 @media(prefers-color-scheme:dark){:root{--paper:#111;--ink:#fff;--ink-soft:#bbb;--line:#2a2a2a}}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6}
@@ -19,7 +24,7 @@ a{color:var(--ink)}
 </style></head><body><div class="wrap">
 <p class="kicker">Regen Community Tools</p>
 <h1>What changed in the data</h1>
-<p>Every dataset is wrong somewhere. This is the record of what we have found and fixed, so you can judge how carefully it is kept. <strong>6,701 communities</strong> are currently mapped, drawn from a 15,640-record index.</p>
+<p>The <a href={atlas.url}>Living Atlas</a> mapped <strong>{atlas.mapped} communities</strong> from {atlas.records} records on <time datetime={atlas.date}>{new Date(atlas.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time>. <a href="mailto:gustaf@islands-of-coherence.com?subject=Atlas%20correction">Report an error</a></p>
 <p class="kicker" style="margin-top:2em">The record</p>
 <article class="ch"><p class="d">2026-08-26</p><h2>Descriptions stopped being truncated at source</h2><p>Community descriptions were being cut to 320 characters when the data was exported, so 23% of them arrived at your browser already incomplete and the rest of the text existed nowhere. Raised to 700. Truncated entries fell from 923 to 36.</p></article>
 <article class="ch"><p class="d">2026-08-19</p><h2>549 communities given a country</h2><p>These rows had no country at all, which made them unreachable by any region filter. Their coordinates were reverse-geocoded and every value records that it came from a coordinate rather than a source document. One disagreed with its own text — an urban kibbutzim collective geocoded to Canada — and was corrected by hand and flagged.</p></article>

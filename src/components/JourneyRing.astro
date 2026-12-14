@@ -1,0 +1,245 @@
+---
+import { tools } from '../data/tools';
+
+// Each link is anchored by the centre of its number. The dial, labels and
+// narrow layout all use the same clockwise list, starting at eleven o'clock.
+const step = 360 / tools.length;
+// The active arc extends equally on either side of its link, with one
+// degree of space before the dividing tick at each end.
+const halfArc = (step / 2 - 1) * Math.PI / 180;
+const dx = 250 * Math.sin(halfArc);
+const y = 250 - 250 * Math.cos(halfArc);
+const points = tools.map((tool, i) => {
+  const angle = step * (i - 0.5);
+  const radians = angle * Math.PI / 180;
+  return {
+    ...tool,
+    angle,
+    left: Math.sin(radians) < 0,
+    x: 50 + Math.sin(radians) * 50,
+    y: 50 - Math.cos(radians) * 50,
+  };
+});
+// Start drawing at Compass, but leave no persistent progress or selection.
+const traceFrom = (points.find((point) => point.start)?.angle ?? 0) - 90;
+---
+<section class="journey" id="tools" aria-label="The six tools">
+  <div class="stage" data-journey-ring>
+    <slot />
+    <div class="disc" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 500 500">
+        <g transform={`rotate(${traceFrom} 250 250)`}>
+          <circle class="rim" cx="250" cy="250" r="250" />
+          <circle class="inner" cx="250" cy="250" r="244" />
+        </g>
+        {points.map((point) => (
+          <g transform={`rotate(${point.angle} 250 250)`}>
+            <path class="sector" d={`M250 0 A250 250 0 0 0 ${250 - dx} ${y} M250 0 A250 250 0 0 1 ${250 + dx} ${y}`} />
+            <path class="tick" d="M250 -7 V6" transform={`rotate(${step / 2} 250 250)`} />
+          </g>
+        ))}
+      </svg>
+      <div class="centre">
+        <img class="mark" src="/assets/mark.png" alt="" width="480" height="480" decoding="async" />
+        <p class="caption">Choose where you begin</p>
+      </div>
+    </div>
+    <ol class="nodes">
+      {points.map((p) => (
+        <li class:list={['node', { left: p.left, side: Math.abs(p.y - 50) < 1 }]}
+            style={`--x: ${p.x}%; --y: ${p.y}%`}>
+          <a class="label" href={p.href} aria-describedby={`tool-${p.id}-about`}>
+            <span class="num">{p.step}</span>
+            <span class="copy">
+              <span class="theme">{p.theme}</span>
+              <span class="detail">
+                <span class="name">{p.name}</span>
+                <span class="gloss" aria-hidden="true">{p.gloss}</span>
+              </span>
+            </span>
+          </a>
+          <p hidden id={`tool-${p.id}-about`}>{p.description}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .journey { container-type: inline-size; padding-block: clamp(46px, 9svh, 112px); }
+  .stage {
+    /* Reserve room for the two label columns, masthead and privacy line.
+       The heading, ornament and navigation share one square. */
+    --d: clamp(310px, min(52cqi, 74cqi - 205px, max(360px, 82svh - 134px)), 650px);
+    --marker: clamp(32px, 3.6cqi, 38px);
+    --leader: max(58px, var(--d) * .13);
+    display: grid; grid-template: "dial" var(--d) / var(--d);
+    width: var(--d); margin: 0 auto;
+  }
+  .disc, .nodes { grid-area: dial; position: relative; pointer-events: none; }
+  .node { pointer-events: auto; }
+  .dial { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
+  .dial :is(path, circle) { vector-effect: non-scaling-stroke; }
+  .rim { stroke: var(--ink); }
+  .inner { stroke: var(--ink-faint); stroke-width: .65; }
+  .tick { stroke: var(--ink-soft); }
+  .sector { stroke: var(--accent); stroke-width: 3; opacity: 0; }
+  .sector.is-active { opacity: 1; }
+
+  .centre { position: absolute; inset: 0; text-align: center; pointer-events: none; }
+  .mark { position: absolute; width: 14%; height: auto; left: 43%; top: 11%; }
+  .caption {
+    position: absolute; width: 64%; left: 18%; top: 75%; translate: 0 -50%;
+    text-wrap: balance; color: var(--ink-soft);
+    font: 400 clamp(15px, calc(var(--d) * .034), 22px)/1.32 var(--sans);
+  }
+
+  .nodes { list-style: none; }
+  .node {
+    position: absolute; top: var(--y); left: var(--x);
+    translate: -22px -50%;
+  }
+  .left { translate: calc(-100% + 22px) -50%; }
+  .side { --leader: 16px; }
+  .label {
+    display: flex; align-items: center; width: max-content; padding: 9px 0;
+    color: var(--ink); text-decoration: none;
+  }
+  .left .label { flex-direction: row-reverse; text-align: right; }
+  .num {
+    display: grid; place-items: center; position: relative; isolation: isolate;
+    width: 44px; height: 44px; flex: none;
+    color: var(--accent); font: 500 14px/1 var(--mono); letter-spacing: .025em;
+  }
+  .num::before {
+    content: ''; position: absolute; z-index: -1; width: var(--marker); aspect-ratio: 1;
+    background: var(--paper); border: 1px solid var(--accent); border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--paper);
+  }
+  .copy {
+    --room: calc(50cqi - var(--d) * .25 - var(--leader) - 30px);
+    position: relative; margin-left: var(--leader);
+    font-size: clamp(18px, 2.1cqi, 26px); width: max-content;
+    max-width: min(9.4em, var(--room));
+  }
+  .side .copy { --room: calc(50cqi - var(--d) * .5 - var(--leader) - 30px); }
+  .left .copy { margin: 0 var(--leader) 0 0; }
+  .copy::before {
+    content: ''; position: absolute; right: calc(100% + 10px); top: 50%;
+    width: calc(var(--leader) - 12px); border-top: 1px solid var(--ink-faint);
+  }
+  .left .copy::before { left: calc(100% + 10px); right: auto; }
+  .side .copy::before { display: none; }
+  .theme {
+    font-family: var(--serif); font-weight: 470; line-height: 1.25; text-wrap: balance;
+    display: block; text-decoration: underline 1px color-mix(in srgb, var(--ink) 22%, transparent);
+    text-underline-offset: .2em;
+  }
+  .detail {
+    display: block; position: relative; margin-top: 8px;
+    font: 400 clamp(11px, 1.14cqi, 12px)/18px var(--mono);
+  }
+  .name {
+    display: block; color: var(--ink-soft); text-transform: uppercase;
+    letter-spacing: .055em;
+  }
+  /* The name keeps its space and remains part of the accessible link name. */
+  .gloss {
+    position: absolute; top: 0; width: max-content;
+    max-width: min(21em, var(--room)); text-wrap: balance;
+    font-family: var(--sans); font-size: calc(1em + 1px);
+    color: var(--accent); visibility: hidden;
+  }
+  .left .gloss { right: 0; }
+  @media (hover: hover) {
+    .label.is-active .name { opacity: 0; }
+  }
+  .label.is-active .gloss { visibility: visible; }
+  @media (hover: none) {
+    .gloss { top: 100%; padding-top: 5px; visibility: visible; color: var(--ink-soft); font-size: 14px; }
+  }
+  /* A focus rectangle across the whole link would cut through the dial. */
+  .label:focus-visible { outline: none; }
+  .label:focus-visible .num::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .label:focus-visible .theme { text-decoration: underline 2px; }
+  @media (forced-colors: active) {
+    .label:focus-visible { outline: 2px solid Highlight; }
+  }
+  .label:is(.is-active, :active) .num { color: var(--paper); }
+  .label:is(.is-active, :active) .num::before { background: var(--accent); }
+  .label:is(.is-active, :active) .theme { color: var(--accent); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  .label:is(.is-active, :active) .copy::before { border-color: var(--accent); }
+
+  /* Unroll the dial when the circle and two columns stop fitting. */
+  @container (width < 700px) {
+    .stage { display: block; --marker: 32px; width: min(100%, 530px); }
+    .disc { display: none; }
+    .nodes { margin-top: clamp(20px, 4svh, 36px); }
+    .node { position: relative; top: auto; left: auto; translate: none; }
+    .node::before {
+      content: ''; position: absolute; left: 22px; inset-block: 0;
+      border-left: 1px solid var(--ink-faint); pointer-events: none;
+    }
+    .node:first-child::before { top: 50%; }
+    .node:last-child::before { bottom: 50%; }
+    .node .label { width: 100%; flex-direction: row; text-align: left; gap: 14px; padding: 9px 0; }
+    .node .copy { margin: 0; max-width: none; font-size: clamp(18px, 5cqi, 21px); }
+    .copy::before { display: none; }
+    .detail { display: grid; margin-top: 5px; }
+    .name { grid-area: 1 / 1; }
+    .gloss {
+      position: static; grid-area: 1 / 1; width: auto; max-width: none; text-wrap: pretty;
+    }
+    @media (hover: none) {
+      .gloss { grid-row: 2; padding-top: 2px; }
+    }
+    .num { font-size: 13px; }
+  }
+  @media (max-width: 760px) {
+    .journey { padding-block: clamp(26px, 4.5svh, 42px) 48px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* One small lift after the rim settles. Pause while someone is choosing. */
+    .mark { animation: lift 3.6s 1.3s ease-in-out; }
+    .stage[data-active] .mark { animation-play-state: paused; }
+    @keyframes lift { 50% { transform: translateY(-3px) scale(1.035); } }
+    .sector { transition: opacity 120ms; }
+    .sector.is-active { animation: accent 180ms ease-out; }
+    .num::before { transition: transform 140ms; }
+    .label:active .num::before { transform: scale(.9); }
+    .rim, .inner { animation: trace 620ms ease-out; }
+    @keyframes trace { from { stroke-dasharray: 0 2100; } to { stroke-dasharray: 2100 2100; } }
+    @keyframes accent { from { stroke-dasharray: 0 170; } to { stroke-dasharray: 170 170; } }
+  }
+</style>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-journey-ring]')!;
+  const labels = [...stage.querySelectorAll<HTMLAnchorElement>('.label')];
+  const sectors = [...stage.querySelectorAll('.sector')];
+  const warmed = new Set<string>();
+
+  function show(label?: HTMLAnchorElement) {
+    stage.toggleAttribute('data-active', !!label);
+    labels.forEach((link) => link.classList.toggle('is-active', link === label));
+    sectors.forEach((sector, i) => sector.classList.toggle('is-active', labels[i] === label));
+    if (label && label.origin !== location.origin && !warmed.has(label.origin)) {
+      warmed.add(label.origin);
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: label.origin }));
+    }
+  }
+  // Keyboard focus has priority until the pointer moves onto another tool.
+  for (const label of labels) {
+    label.addEventListener('pointerenter', () => show(label));
+    label.addEventListener('pointerleave', () => show(labels.find((l) => l.matches(':focus-visible'))));
+    label.addEventListener('focus', () => show(label));
+    label.addEventListener('blur', () => show(labels.find((l) => l.matches(':hover'))));
+  }
+  addEventListener('pageshow', (e) => { if (e.persisted) show(labels.find((l) => l.matches(':focus-visible'))); });
+</script>

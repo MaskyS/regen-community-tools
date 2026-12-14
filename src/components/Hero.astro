@@ -1,0 +1,28 @@
+---
+/* The heading shares the dial's first grid row. On narrow screens both
+   lines precede the list in normal reading order. */
+---
+<h1>Six free tools for <em>forming community</em></h1>
+<p>No accounts, no cost, nothing sold about you.</p>
+
+<style>
+  h1 {
+    grid-area: dial; place-self: center; width: 80%; translate: 0 calc(var(--d) * -.025);
+    font: 650 clamp(11px, calc(var(--d) * .026), 16px)/1.5 var(--sans);
+    letter-spacing: .17em; text-transform: uppercase; text-align: center;
+  }
+  em {
+    display: block; margin-top: .16em;
+    font: italic 460 calc(var(--d) * .127)/1.07 var(--serif);
+    letter-spacing: -.025em; text-transform: none; text-wrap: balance;
+  }
+  p {
+    margin-top: clamp(34px, 5svh, 54px); text-align: center; text-wrap: balance;
+    font: 400 16px/1.5 var(--sans); color: var(--ink-soft);
+  }
+  @container (width < 700px) {
+    h1 { width: 100%; translate: none; font-size: 12px; }
+    em { font-size: clamp(42px, 15cqi, 54px); }
+    p { font-size: 15px; margin-top: 18px; }
+  }
+</style>

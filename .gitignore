@@ -3,3 +3,14 @@
 *.bak
 *.bak-*
 *.bak.*
+
+# Astro / Node
+node_modules/
+dist/
+.astro/
+
+# design-review captures
+.impeccable/review/
+
+# prototype captures
+.impeccable/proto/

@@ -1,0 +1,20 @@
+---
+import DrawRule from './DrawRule.astro';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  title: string;
+  id: string;
+  date?: string;
+}
+const { title, id, date } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-title`}>
+  <DrawRule thin />
+  <SectionHead title={title} id={`${id}-title`} date={date} />
+  <slot />
+</section>
+
+<style>
+  section { min-width: 0; scroll-margin-top: 1rem; }
+</style>

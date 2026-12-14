@@ -1,0 +1,150 @@
+---
+/*
+  Feedback widget. Added 2026-08-18. Committed to on the Chris Morello call (2026-08-13):
+  "if there's a button somewhere like give feedback... surprisingly a lot of
+  people use it. Especially if you solicit for feedback. And then you can ask
+  people, why did you come here? Did you achieve your objective?"
+
+  Those two questions are his, verbatim, and they are the point of this
+  widget. The Atlas already has its own Feedback control, but that one is a
+  CORRECTION channel for a specific pin. This is an INTENT channel for the
+  suite: what were you looking for, and did you get it.
+
+  Transport is FormSubmit AJAX, the same lane Compass and the Atlas use.
+  Two FormSubmit quirks handled below: `success` comes back as the STRING
+  "true"/"false", and a rejection can arrive as HTTP 200.
+  No window.alert/confirm anywhere.
+*/
+---
+<button id="fbk-open" type="button" aria-haspopup="dialog" hidden>Give feedback</button>
+<dialog id="fbk-wrap" aria-labelledby="fbk-title">
+  <form id="fbk-panel">
+    <h2 id="fbk-title">Give feedback</h2>
+    <label for="fbk-why">Why did you come here?</label>
+    <input id="fbk-why" name="why_did_you_come" autofocus autocomplete="off" placeholder="Find a place to visit">
+    <label for="fbk-got">Did you achieve your objective?</label>
+    <select id="fbk-got" name="achieved_objective">
+      <option value="">&mdash;</option>
+      <option>Yes</option><option>Partly</option><option>No</option><option>Too early to tell</option>
+    </select>
+    <label for="fbk-what">Anything else?</label>
+    <textarea id="fbk-what" name="feedback"></textarea>
+    <label for="fbk-mail">Email for a reply (optional)</label>
+    <input id="fbk-mail" name="reply_to" type="email" autocomplete="email">
+    <input id="fbk-hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p>FormSubmit emails Gustaf your answers, this page’s address and the page you came from.</p>
+    <div id="fbk-row">
+      <button id="fbk-send" type="submit">Send</button>
+      <button id="fbk-cancel" type="button">Cancel</button>
+      <span id="fbk-note" aria-live="polite"></span>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  #fbk-open {
+    font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+    border: 0; background: none; cursor: pointer;
+  }
+  #fbk-open:hover { color: var(--accent); }
+  dialog {
+    margin: auto; width: min(440px, 92vw); max-height: 90dvh; overflow: auto;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 22px;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .4); }
+  h2 { font: 500 22px var(--serif); }
+  p { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+  label { display: block; font-weight: 600; margin: 14px 0 5px; }
+  input, textarea, select {
+    width: 100%; background: transparent; color: var(--ink);
+    border: 1px solid var(--ink-faint); padding: 8px; font: inherit; font-size: 16px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  #fbk-row { display: flex; gap: 10px; align-items: center; margin-top: 18px; }
+  #fbk-send {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 9px 15px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); cursor: pointer;
+  }
+  #fbk-send[disabled] { opacity: .45; cursor: default; }
+  #fbk-cancel { font-size: 13px; color: var(--ink-soft); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  #fbk-note { font-size: 12px; color: var(--ink-soft); margin-left: auto; text-align: right; }
+  #fbk-hp { position: absolute; left: -9999px; }
+  @media (prefers-reduced-motion: no-preference) { #fbk-panel { animation: fbkin .28s cubic-bezier(.16, 1, .3, 1); } }
+  @keyframes fbkin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+</style>
+
+<script>
+  const RELAY = 'https://formsubmit.co/ajax/bb837bec6f642bd8c479e52f93d9ffb1';
+  const SENT_KEY = 'rct-feedback-sent';
+  const MAX_PER_VISIT = 5;
+  function showFallback() {
+    const link = document.createElement('a');
+    link.href = 'mailto:gustaf@islands-of-coherence.com?subject=Feedback';
+    link.textContent = 'Email Gustaf';
+    note.replaceChildren('Couldn’t send. ', link);
+  }
+
+  const openBtn = document.getElementById('fbk-open')!;
+  const wrap = document.getElementById('fbk-wrap') as HTMLDialogElement;
+  const form = document.getElementById('fbk-panel') as HTMLFormElement;
+  const send = document.getElementById('fbk-send') as HTMLButtonElement;
+  const cancel = document.getElementById('fbk-cancel')!;
+  const note = document.getElementById('fbk-note')!;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+  function sentCount() {
+    try { return parseInt(sessionStorage.getItem(SENT_KEY) || '0', 10) || 0; } catch { return 0; }
+  }
+  function bumpSent() {
+    try { sessionStorage.setItem(SENT_KEY, String(sentCount() + 1)); } catch {}
+  }
+  openBtn.hidden = false;
+  openBtn.addEventListener('click', () => {
+    if (!send.disabled) note.textContent = '';
+    wrap.showModal();
+  });
+  cancel.addEventListener('click', () => wrap.close());
+  wrap.addEventListener('click', (e) => {
+    if (e.target !== wrap) return;
+    const box = wrap.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) wrap.close();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const why = field('why_did_you_come').value.trim();
+    const text = field('feedback').value.trim();
+    const got = field('achieved_objective').value;
+    if (!why && !text && !got) { note.textContent = 'Answer at least one question.'; return; }
+    if (sentCount() >= MAX_PER_VISIT) { note.textContent = 'You’ve sent five responses this visit.'; return; }
+
+    send.disabled = true;
+    note.textContent = 'Sending…';
+    const data = new FormData();
+    data.set('_subject', '[Regen Community Tools] feedback');
+    data.set('_captcha', 'false');
+    data.set('_template', 'table');
+    data.set('_honey', field('_honey').value);
+    data.set('why_did_you_come', why);
+    data.set('achieved_objective', got);
+    data.set('feedback', text);
+    data.set('reply_to', field('reply_to').value);
+    data.set('page', location.pathname + location.search);
+    data.set('referrer', document.referrer || '');
+
+    fetch(RELAY, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      .then((r) => r.json())
+      .then((d) => {
+        // FormSubmit sends success as the string "true", and can reject with HTTP 200.
+        if (d && String(d.success) === 'true') {
+          bumpSent();
+          note.textContent = 'Feedback sent.';
+          form.reset();
+        } else {
+          showFallback();
+        }
+      })
+      .catch(() => { showFallback(); })
+      .finally(() => { send.disabled = false; });
+  });
+</script>

@@ -1,0 +1,19 @@
+---
+interface Props { title: string; id: string; date?: string }
+const { title, id, date } = Astro.props;
+---
+<header>
+  <h2 id={id}>{title}</h2>
+  {date && <time datetime={date}>{new Date(date).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  })}</time>}
+</header>
+
+<style>
+  header {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    gap: 3px 12px; padding: 12px 0 16px; text-transform: uppercase;
+  }
+  h2 { font: 700 13px/1.6 var(--sans); letter-spacing: .09em; }
+  time { font: 12px var(--mono); letter-spacing: .04em; color: var(--ink-soft); }
+</style>

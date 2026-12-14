@@ -1,0 +1,60 @@
+---
+// The ink-dot cursor (kept by request): a dot that follows the pointer,
+// rings on links, and leaves a fading impression on click.
+// Fine pointers only; off when the visitor prefers reduced motion.
+---
+<style is:global>
+  @media (pointer: fine) {
+    html.inkcursor, html.inkcursor a, html.inkcursor button, html.inkcursor summary { cursor: none; }
+    html.inkcursor input, html.inkcursor textarea, html.inkcursor select { cursor: auto; }
+    #inkdot {
+      position: fixed; z-index: 99; width: 10px; height: 10px; background: var(--ink);
+      border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); transition: width 90ms, height 90ms;
+    }
+    #inkdot.onlink { width: 22px; height: 22px; background: transparent; border: 1.5px solid var(--ink); }
+    .impress {
+      position: fixed; z-index: 98; width: 10px; height: 10px; border: 1px solid var(--ink); border-radius: 50%;
+      pointer-events: none; transform: translate(-50%, -50%); animation: impress 480ms ease-out forwards;
+    }
+    @keyframes impress { to { width: 44px; height: 44px; opacity: 0; } }
+
+    /* A modal dialog renders in the browser's top layer with a backdrop over
+       everything, so the dot would vanish behind it. Hand back the native
+       cursor until it closes. */
+    html.inkcursor:has(dialog[open]) { cursor: auto; }
+    html.inkcursor:has(dialog[open]) :is(a, button) { cursor: pointer; }
+    html.inkcursor:has(dialog[open]) #inkdot { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #inkdot { display: none; }
+    html.inkcursor, html.inkcursor a { cursor: auto; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (matchMedia('(pointer: fine)').matches && !reduce) {
+    document.documentElement.classList.add('inkcursor');
+    const dot = document.createElement('div');
+    dot.id = 'inkdot';
+    document.body.appendChild(dot);
+
+    document.addEventListener('mousemove', (e) => {
+      dot.style.left = `${e.clientX}px`;
+      dot.style.top = `${e.clientY}px`;
+      dot.classList.toggle('onlink', !!(e.target as Element).closest('a, button, summary'));
+    }, { passive: true });
+
+    document.addEventListener('mousedown', (e) => {
+      const mark = document.createElement('div');
+      mark.className = 'impress';
+      mark.style.left = `${e.clientX}px`;
+      mark.style.top = `${e.clientY}px`;
+      document.body.appendChild(mark);
+      setTimeout(() => mark.remove(), 520);
+    });
+
+    document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+    document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; });
+  }
+</script>

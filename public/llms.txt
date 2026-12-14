@@ -1,0 +1,26 @@
+# Regen Community Tools
+
+> Six free tools for forming intentional communities. No account required.
+
+## The tools
+
+- [Community Commons](https://commons.regencommunity.tools/) Map shared spaces in your building and plan a project with your neighbours.
+- [Community Compass](https://compass.regencommunity.tools/) Answer questions about what you want. See which communities match and why.
+- [The Living Atlas](https://atlas.regencommunity.tools/) Browse communities in 137 countries and territories. Each listing includes its source and the date it was checked.
+- [Land Selection Framework](https://land-selection-framework.regencommunity.tools/) Filter 30 example regions in Europe and North America by eight criteria. Compare the results side by side.
+- [Who Holds This?](https://whoholds.regencommunity.tools/) Answer seven questions about ownership and decision-making. Print a list of issues to discuss with the group.
+- [The Resourcing Ledger](https://regencommunity.tools/ledger/) Sort expenses into what the community covers and what you pay. Print a list of questions about costs you’re unsure of.
+
+## The Living Atlas
+
+6,591 communities across 137 countries and territories from a 15,578-record index (2026-11-17). Each listing shows its source and when we checked it. Pins are approximate. Contact the community for directions before visiting.
+
+- [Open the Atlas](https://atlas.regencommunity.tools/)
+- [Corrections log](https://regencommunity.tools/changes/)
+- [Report an error](mailto:gustaf@islands-of-coherence.com?subject=Atlas%20correction)
+
+## Contact
+
+Built by [Gustaf Palm](https://islands-of-coherence.com). Community outreach by [Chris Morello](https://substack.com/@morellomunch).
+
+[Email Gustaf](mailto:gustaf@islands-of-coherence.com) · [Full text](https://regencommunity.tools/llms-full.txt)

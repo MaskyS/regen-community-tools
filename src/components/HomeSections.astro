@@ -1,0 +1,58 @@
+---
+import Section from './Section.astro';
+import Item from './Item.astro';
+import NewsletterOptin from './NewsletterOptin.astro';
+import { atlas } from '../data/atlas';
+import { questions } from '../data/questions';
+---
+<div class="notes">
+  <Section title="The Living Atlas" id="atlas" date={atlas.date}>
+    <dl class="counts">
+      <div><dt>communities mapped</dt><dd>{atlas.mapped}</dd></div>
+      <div><dt>countries and territories</dt><dd>{atlas.countries}</dd></div>
+    </dl>
+    <p>Each listing shows its source and when we checked it. Pins are approximate. Contact the community for directions before visiting.</p>
+    <nav aria-label="Atlas data">
+      <a href={atlas.url}>Open the Atlas</a>
+      <a href="/changes/">Corrections log</a>
+      <a href="mailto:gustaf@islands-of-coherence.com?subject=Atlas%20correction">Report an error</a>
+    </nav>
+  </Section>
+
+  <Section title="Questions" id="questions">
+    {questions.map((item) => <Item {...item} />)}
+  </Section>
+
+  <Section title="Heart of Ecovillages" id="the-room">
+    <p>Anyone interested in ecovillage life can join the group.</p>
+    <nav aria-label="Heart of Ecovillages">
+      <a href="https://signal.group/#CjQKIFD0r7eNyH51692mXxYps-YDYJD88P1FTWP882ee5rLVEhA7Z4ibgkcpxXKm7kmeDvkQ">Join the Signal group</a>
+      <a href="https://heartofecovillages.org">Read the magazine</a>
+      <a href="https://heartofecovillages.org/#map-section">Ecovillage map</a>
+    </nav>
+  </Section>
+
+  <Section title="Email updates" id="stay">
+    <p>New tools and data corrections, at most once a month.</p>
+    <NewsletterOptin />
+  </Section>
+</div>
+
+<style>
+  .notes {
+    display: grid; gap: 40px clamp(32px, 5vw, 64px); margin-bottom: 40px;
+    color: var(--ink-soft); font-size: 15.5px; line-height: 1.55;
+  }
+  @media (min-width: 860px) {
+    .notes { grid-template-columns: 1fr 1fr; }
+  }
+  .notes :global(h2) { color: var(--ink); }
+  .counts { display: flex; gap: 12px 9%; margin-bottom: 14px; }
+  .counts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dt { font: 14px/1.35 var(--sans); }
+  dd { color: var(--ink); font: 500 32px/1.3 var(--serif); font-variant-numeric: lining-nums; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; }
+  nav a { padding: 5px 0; }
+  .notes :global(a) { color: var(--accent); text-underline-offset: 4px; }
+  .notes :global(a:hover) { text-decoration-thickness: 2px; }
+</style>
